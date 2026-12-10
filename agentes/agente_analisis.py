@@ -1,8 +1,26 @@
+
 import re
 from collections import Counter
 
-
 class AgenteAnalisis:
+
+    PALABRAS_VACIAS = {
+        "para", "como", "donde", "cuando", "porque", "pero",
+        "entre", "sobre", "desde", "hasta", "este", "esta",
+        "estos", "estas", "tiene", "puede", "pueden",
+        "tambien", "también", "todos", "todas", "cada",
+        "los", "las", "del", "que", "una", "uno", "con",
+        "por", "sin", "sus", "son", "ser", "hay", "mas",
+        "más", "muy", "fue", "han", "al", "el", "la",
+        "de", "en", "y", "a", "un", "es", "se", "no",
+        "lo", "me", "mi", "tu", "te", "yo", "nos",
+        "ellos", "ellas", "usted", "ustedes", "les",
+        "estar", "está", "están", "hacer", "hace",
+        "hacen", "tener", "tengo", "tiene", "tienen",
+        "será", "serán", "fueron", "sido", "siendo",
+        "mismo", "misma", "mucho", "mucha", "poco",
+        "poca", "aqui", "aquí", "alli", "allí"
+    }
 
     def limpiar_texto(self, texto):
 
@@ -26,30 +44,19 @@ class AgenteAnalisis:
 
     def extraer_conceptos(self, texto):
 
-        palabras_vacias = {
-            "para", "como", "donde", "cuando", "porque",
-            "pero", "entre", "sobre", "desde", "hasta",
-            "este", "esta", "estos", "estas", "tiene",
-            "puede", "tambien", "todos", "todas", "cada",
-            "los", "las", "del", "que", "una", "uno",
-            "con", "por", "sin", "sus", "son", "ser",
-            "hay", "más", "muy", "fue", "han", "al",
-            "el", "la", "de", "en", "y", "a", "un",
-            "es", "se", "no", "lo"
-        }
-
         palabras = self.limpiar_texto(texto).split()
 
         palabras_validas = [
             palabra for palabra in palabras
-            if len(palabra) >= 5 and palabra not in palabras_vacias
+            if len(palabra) >= 5
+            and palabra not in self.PALABRAS_VACIAS
         ]
 
         frecuencias = Counter(palabras_validas)
 
         return [
-            palabra for palabra, cantidad
-            in frecuencias.most_common(15)
+            palabra
+            for palabra, cantidad in frecuencias.most_common(20)
         ]
 
     def analizar(self, texto):

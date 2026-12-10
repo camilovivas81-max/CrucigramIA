@@ -1,69 +1,73 @@
-import unicodedata
+import re
+from collections import Counter
 
 
 class AgenteConceptos:
 
-    def __init__(self):
-        self.definiciones = {
-            "sistemas": "Conjunto de elementos que trabajan relacionados.",
-            "inteligencia": "Capacidad de aprender y resolver problemas.",
-            "artificial": "Creado mediante procesos realizados por máquinas.",
-            "algoritmos": "Conjunto de pasos para resolver un problema.",
-            "datos": "Información que puede ser procesada.",
-            "informacion": "Conjunto de datos organizados.",
-            "programacion": "Proceso de crear instrucciones para un computador.",
-            "computador": "Máquina electrónica que procesa información.",
-            "software": "Conjunto de programas de un computador.",
-            "hardware": "Componentes físicos de un computador.",
-            "chatbot": "Programa diseñado para simular conversaciones humanas.",
-            "agente": "Sistema autónomo que percibe su entorno, decide y actúa.",
-            "orquestacion": "Coordinación de múltiples agentes o tareas hacia un objetivo.",
-            "automatizacion": "Ejecución de procesos con mínima intervención humana.",
-            "modelo": "Estructura entrenada para generar respuestas o predicciones.",
-            "contexto": "Información relevante suministrada para orientar una respuesta.",
-            "memoria": "Capacidad de retener datos o historial entre interacciones."
+    STOPWORDS = {
+        "para", "como", "pero", "porque", "desde", "hasta",
+        "entre", "sobre", "hacia", "cuando", "donde",
+        "este", "esta", "estos", "estas", "algo", "nada",
+        "todo", "todos", "toda", "todas", "otro", "otra",
+        "puede", "pueden", "con", "sin", "por", "las",
+        "los", "del", "una", "uno", "tengo", "siento",
+        "tiene", "tienen", "estoy", "estamos", "hacer",
+        "hace", "hacen", "ser", "estar", "tambien",
+        "también", "mucho", "mucha", "poco", "poca"
+    }
+
+    def seleccionar_conceptos(self, texto, dificultad=1):
+
+        niveles = {
+            "bajo": 1,
+            "facil": 1,
+            "fácil": 1,
+            "medio": 2,
+            "alto": 3,
+            "dificil": 3,
+            "difícil": 3
         }
 
-    def _normalizar(self, texto):
-        texto = texto.strip().lower()
-        texto = unicodedata.normalize("NFD", texto)
-        return "".join(c for c in texto if unicodedata.category(c) != "Mn")
+        if isinstance(dificultad, str):
+            nivel = dificultad.lower()
+            numero = niveles.get(nivel, 1)
+        else:
+            numero = max(1, min(3, dificultad))
+            nivel = ["bajo", "medio", "alto"][numero - 1]
 
-    def _resolver_cantidad(self, dificultad):
-        valor = self._normalizar(str(dificultad))
-        mapa_niveles = {
-            "1": "facil",
-            "facil": "facil",
-            "2": "medio",
-            "medio": "medio",
-            "3": "dificil",
-            "dificil": "dificil",
-        }
-        nivel = mapa_niveles.get(valor, "facil")
-        cantidades = {
-            "facil": 5,
-            "medio": 10,
-            "dificil": 15,
-        }
-        return nivel, cantidades[nivel]
+        if isinstance(texto, list):
+            texto = " ".join(str(item) for item in texto)
 
-    def seleccionar_conceptos(self, palabras, dificultad):
-        nivel, cantidad = self._resolver_cantidad(dificultad)
+        tokens = re.findall(
+            r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+",
+            str(texto)
+        )
+
+        palabras = [
+            token.upper()
+            for token in tokens
+            if len(token) >= 4
+            and token.lower() not in self.STOPWORDS
+        ]
+
+        frecuencias = Counter(palabras)
+        candidatos = [
+            palabra
+            for palabra, cantidad in frecuencias.most_common()
+        ]
+
+        cantidad = min(len(candidatos), numero * 2)
+
         conceptos = []
-        vistos = set()
 
-        for palabra in palabras:
-            clave = self._normalizar(palabra)
-
-            if clave in self.definiciones and clave not in vistos:
-                vistos.add(clave)
-                conceptos.append({
-                    "palabra": clave,
-                    "definicion": self.definiciones[clave],
-                    "dificultad": nivel
-                })
-
-            if len(conceptos) == cantidad:
-                break
+        for palabra in candidatos[:cantidad]:
+            conceptos.append({
+                "palabra": palabra,
+                "definicion": (
+                    f"Palabra clave relacionada con el contenido: "
+                    f"{palabra.lower()}."
+                ),
+                "dificultad": nivel
+            })
 
         return conceptos
