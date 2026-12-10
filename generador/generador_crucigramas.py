@@ -1,4 +1,3 @@
-
 class GeneradorCrucigramas:
 
     def __init__(self):
@@ -15,6 +14,7 @@ class GeneradorCrucigramas:
     def puede_colocar(self, palabra, fila, columna, direccion):
 
         if direccion == "H":
+
             if columna + len(palabra) > self.tamano:
                 return False
 
@@ -25,6 +25,7 @@ class GeneradorCrucigramas:
                     return False
 
         else:
+
             if fila + len(palabra) > self.tamano:
                 return False
 
@@ -36,7 +37,9 @@ class GeneradorCrucigramas:
 
         return True
 
-    def colocar_palabra(self, palabra, fila, columna, direccion):
+    def colocar_palabra(
+        self, palabra, fila, columna, direccion, definicion
+    ):
 
         if not self.puede_colocar(
             palabra, fila, columna, direccion
@@ -54,10 +57,52 @@ class GeneradorCrucigramas:
             "palabra": palabra,
             "fila": fila,
             "columna": columna,
-            "direccion": direccion
+            "direccion": direccion,
+            "definicion": definicion
         })
 
         return True
+
+    def numerar_palabras(self):
+
+        numeros = {}
+        numero = 1
+
+        for palabra in self.palabras:
+
+            posicion = (
+                palabra["fila"],
+                palabra["columna"]
+            )
+
+            if posicion not in numeros:
+                numeros[posicion] = numero
+                numero += 1
+
+            palabra["numero"] = numeros[posicion]
+
+        return numeros
+
+    def generar_pistas(self):
+
+        pistas = {
+            "horizontales": [],
+            "verticales": []
+        }
+
+        for palabra in self.palabras:
+
+            pista = {
+                "numero": palabra["numero"],
+                "definicion": palabra["definicion"]
+            }
+
+            if palabra["direccion"] == "H":
+                pistas["horizontales"].append(pista)
+            else:
+                pistas["verticales"].append(pista)
+
+        return pistas
 
     def generar(self, conceptos):
 
@@ -66,20 +111,32 @@ class GeneradorCrucigramas:
         for concepto in conceptos:
 
             palabra = concepto["palabra"].upper()
+
             palabra = palabra.replace("Á", "A")
             palabra = palabra.replace("É", "E")
             palabra = palabra.replace("Í", "I")
             palabra = palabra.replace("Ó", "O")
             palabra = palabra.replace("Ú", "U")
 
+            definicion = concepto.get(
+                "definicion",
+                "Sin definición disponible"
+            )
+
             colocada = False
 
             if not self.palabras:
+
                 colocada = self.colocar_palabra(
-                    palabra, 12, 12 - len(palabra) // 2, "H"
+                    palabra,
+                    12,
+                    12 - len(palabra) // 2,
+                    "H",
+                    definicion
                 )
 
             else:
+
                 for anterior in self.palabras:
 
                     if colocada:
@@ -95,10 +152,13 @@ class GeneradorCrucigramas:
                                 continue
 
                             if anterior["direccion"] == "H":
+
                                 fila = anterior["fila"] - i
                                 columna = anterior["columna"] + j
                                 direccion = "V"
+
                             else:
+
                                 fila = anterior["fila"] + j
                                 columna = anterior["columna"] - i
                                 direccion = "H"
@@ -107,8 +167,13 @@ class GeneradorCrucigramas:
                                 0 <= fila < self.tamano
                                 and 0 <= columna < self.tamano
                             ):
+
                                 if self.colocar_palabra(
-                                    palabra, fila, columna, direccion
+                                    palabra,
+                                    fila,
+                                    columna,
+                                    direccion,
+                                    definicion
                                 ):
                                     colocada = True
                                     break
@@ -116,9 +181,12 @@ class GeneradorCrucigramas:
                         if colocada:
                             break
 
+        self.numerar_palabras()
+
         return {
             "cuadricula": self.cuadricula,
-            "palabras": self.palabras
+            "palabras": self.palabras,
+            "pistas": self.generar_pistas()
         }
 
     def mostrar(self):

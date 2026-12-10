@@ -22,3 +22,12 @@ print("\n===== PALABRAS COLOCADAS =====")
 
 for palabra in resultado["palabras"]:
     print(palabra)
+print("\n===== PISTAS HORIZONTALES =====")
+
+for pista in resultado["pistas"]["horizontales"]:
+    print(f'{pista["numero"]}. {pista["definicion"]}')
+
+print("\n===== PISTAS VERTICALES =====")
+
+for pista in resultado["pistas"]["verticales"]:
+    print(f'{pista["numero"]}. {pista["definicion"]}')
